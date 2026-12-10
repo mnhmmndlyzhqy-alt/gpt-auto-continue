@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GPT Auto Continue — Smart</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="logo" aria-hidden="true"><span class="logo-symbol">↻</span></div>
+      <div class="brand"><div class="eyebrow">מזהה שלבים באופן אוטומטי</div><h1>GPT Auto Continue</h1></div>
+      <span class="version">V10.23 · מעקב רציף</span>
+    </header>
+    <div id="siteWarning" class="notice warning" hidden></div>
+    <div id="feedback" class="notice error" role="alert" hidden></div>
+    <button id="diagnose" type="button" class="text-button">🔍 בדוק עכשיו למה המערכת לא שולחת</button>
+    <div id="diagnosticResult" class="notice warning" role="status" hidden></div>
+    <section class="multi-jobs-box" aria-label="Unattended readiness">
+      <strong>בדיקת מוכנות לפני יציאה מהבית</strong>
+      <p class="fineprint">סריקה של שיחות המעקב בפרופיל הדפדפן הנוכחי, בלי לשלוח הודעה. התוסף מבקש למנוע פריקה אוטומטית של לשוניות פעילות, אך המחשב והדפדפן חייבים להישאר פעילים ומחוברים. דפדפנים ופרופילים אחרים אינם מסונכרנים.</p>
+      <button id="readinessNow" type="button" class="secondary-button">בדוק את כל הלשוניות לפני יציאה</button>
+      <div id="readinessResult" class="notice warning" hidden role="status" style="white-space:pre-wrap"></div>
+    </section>
+    <section class="multi-jobs-box" aria-label="מעקבים בכל הלשוניות">
+      <strong id="allJobsTitle">מעקבים בדפדפן</strong>
+      <div class="multi-jobs-list" id="allJobs"></div>
+      <p class="fineprint">כל לשונית מנוהלת בנפרד. המספר שעל אייקון התוסף מציג את התקדמות הלשונית הפעילה; המערכת אינה מחליפה פוקוס.</p>
+    </section>
+    <div id="reconnectPanel" class="notice warning" hidden>
+      <p id="reconnectMessage"></p>
+      <button id="reconnectNow" type="button" class="secondary-button">חבר מחדש מעקב מושהה לשיחה זו</button>
+    </div>
+
+    <section id="setup" class="panel">
+      <div class="section-top"><h2>מעקב חכם חדש</h2><span class="smart-chip">● ללא הנחיה להעתקה</span></div>
+      <p class="intro">פשוט פתח את שיחת הפרויקט. המערכת תזהה את מספר השלבים, תחכה לסיום תשובה, ותשלח <strong>„המשך”</strong> רק כשצריך.</p>
+      <div id="stageHint" class="detected" role="status">מזהה אוטומטית את השלבים מהשיחה...</div>
+      <button type="button" id="scan" class="text-button">↻ סרוק שוב את השיחה</button>
+      <div id="counterHint" class="notice warning" role="status" hidden></div>
+      <div class="two-cols">
+        <label class="field">מספר שלבים כולל
+          <input id="total" type="number" min="1" max="10000" step="1" placeholder="הזן או סרוק" inputmode="numeric">
+        </label>
+        <label class="field">כבר הושלמו
+          <input id="completed" type="number" min="0" max="9999" step="1" value="0" inputmode="numeric">
+        </label>
+      </div>
+      <div id="sameTabChoice" class="notice warning" hidden>
+        <strong>🗂️ נמצאה שיחה קודמת באותה לשונית</strong>
+        <p class="fineprint">ברירת המחדל: התוסף יפתח את השיחה הקודמת בלשונית רקע, וישמור על המעקב שלה בנפרד. הוא לא יעביר אליה את הפוקוס. מעקב ששליחתו אינה ודאית יישאר מושהה.</p>
+        <label class="toggle-row"><input id="replaceOldTracker" type="checkbox"><span>זו העברה של <b>אותו הפרויקט</b>: סגור את המעקב הישן במקום להפעיל שניים. דורש אישור מונה ידני ומעקב ישן בטוח להעברה.</span></label>
+      </div>
+      <div class="detected" id="manualTransferHint" hidden role="status"></div>
+      <label class="toggle-row">
+        <input id="manualAuthority" type="checkbox">
+        <span><b>העברתי את הפרויקט לשיחה חדשה</b> — תן עדיפות למספר השלבים שאישרתי, גם אם השיחה הישנה אינה נגישה.</span>
+      </label>
+      <label class="toggle-row" id="manualKickoffRow" hidden>
+        <input id="manualKickoff" type="checkbox" checked>
+        <span>לאחר סיום תשובת ההעברה, שלח „המשך” פעם אחת כדי להתחיל את השלב הבא (בלי לספור את ההעברה כשלב).</span>
+      </label>
+      <p class="fineprint" id="manualDisclaimer" hidden>הסנכרון מבוסס על הדיווח שלך, לא על אימות קוד או ZIP. ודא שהקובץ המלא והעדכני צורף לשיחה החדשה. הוא לא ייטען אוטומטית על ידי הסימון הזה.</p>
+      <label class="field wide">כיצד לזהות השלמת שלב?
+        <select id="mode">
+          <option value="response" selected>המשך אחרי כל תשובה מלאה (ברירת מחדל)</option>
+          <option value="smart">מצב חכם מחמיר — הוכחת שלב</option>
+          <option value="marker">סימון סיום מפורש (מצב ישן)</option>
+        </select>
+      </label>
+      <p class="fineprint">הזנה ידנית של אחד המספרים מפעילה מונה ידני: אין סריקת היסטוריה נוספת או אימות מספרי שלבים; כל תשובה מלאה נספרת פעם אחת. אזהרות שימוש וחסימות עדיין עוצרות. במצב אוטומטי אפשר לבחור אימות מחמיר.</p>
+      <label class="field wide">המתנה מסיום התשובה עד שליחת „המשך”
+        <select id="delay">
+          <option value="1" selected>שנייה אחת</option>
+          <option value="3">3 שניות</option>
+          <option value="5">5 שניות</option>
+          <option value="7">7 שניות</option>
+          <option value="10">10 שניות</option>
+          <option value="20">20 שניות</option>
+          <option value="30">30 שניות</option>
+        </select>
+        <span class="fineprint">הספירה מתחילה מהפסקת יצירת התשובה. בלשוניות רקע Chrome עשוי להשהות את הדף ולעכב שליחה.</span>
+      </label>
+      <label class="toggle-row">
+        <input id="includeLast" type="checkbox" checked>
+        <span>אם התשובה האחרונה כבר הסתיימה, שלח אחריה „המשך” לפי מצב הזיהוי שנבחר</span>
+      </label>
+      <label class="toggle-row"><input id="smartGoals" type="checkbox" checked><span>כשמדווח על יעד ברור שלא הושג, בקש תיקון ממוקד תוך שמירה על האיכות</span></label>
+      <label class="toggle-row"><input id="autoBackups" type="checkbox" checked><span>שמור מקומית עד שלושה גיבויים מקובצי התוצר האחרונים</span></label>
+      <div class="night-panel">
+        <label class="toggle-row"><input id="runEnabled" type="checkbox" checked><span><b>ריצה לפי חלקים</b> — אמת כל חלק, המשך לבד ושמור נקודות שחזור</span></label>
+        <div id="runOptions">
+          <label class="field wide">נקודת שחזור אחרי כמה חלקים<input id="runInterval" type="number" value="15" min="5" max="40" step="1" inputmode="numeric"></label>
+          <label class="toggle-row"><input id="runRequireFile" type="checkbox"><span>דרוש קובץ עבודה בכל מעבר שיחה</span></label>
+        </div>
+      </div>
+      <div class="night-panel">
+        <div class="section-top"><h2>העברת שיחות ומצב לילה</h2></div>
+        <label class="toggle-row"><input id="recoverFullChat" type="checkbox" checked><span>כשהשיחה מלאה, צרף את הקובץ האחרון וקטעים מהשיחה לשיחה חדשה והמשך משם</span></label>
+        <label class="toggle-row"><input id="nightEnabled" type="checkbox"><span><b>הפעל מצב לילה</b> — יומן פעילות, זיהוי תקיעה ודוח בוקר</span></label>
+        <label class="toggle-row"><input id="autoHandoff" type="checkbox" checked><span>מעבר אוטומטי לשיחה חדשה אחרי כמה שלבים — <b>רק עם ZIP מקור מלא שהורד ואומת ב-SHA-256</b></span></label>
+        <div class="two-cols">
+          <label class="field">שלבים לכל שיחה<input id="nightEvery" type="number" min="1" max="10000" step="1" value="10" inputmode="numeric"></label>
+          <label class="field">עצירה ללא שינוי בתשובה<select id="nightIdle"><option value="45">45 דקות</option><option value="90" selected>90 דקות</option><option value="120">120 דקות</option><option value="180">180 דקות</option></select></label>
+        </div>
+        <p class="fineprint">מעבר בגלל מגבלת אורך זמין גם כשהפעלת הלילה כבויה. מעבר מתוזמן במצב לילה משתמש ב-ZIP ובודק את הגדרות Chat ו-Extra High בשיחת היעד.</p>
+      </div>
+      <div id="markerInfo" class="marker-panel" hidden>המצב הישן דורש סימון בסוף כל תשובה, למשל <code>[[STAGE_DONE:1]]</code>. במצב החכם <strong>לא צריך להדביק דבר לשיחה</strong>.</div>
+      <button id="start" type="button" class="primary">▶ התחל מעקב אוטומטי</button>
+      <p class="fineprint">אחרי הודעת „המשך” שנשלחה ואומתה, המעקב ממשיך אוטומטית. סגירת לשונית המעקב או הדפדפן מפסיקה את המעקב (לא השהיה); דוח ההתקדמות נשמר ככל האפשר.</p>
+      <p class="fineprint">V10 בודקת גם ששלב שהושלם אכן גרם לתזמון המשך. אם זוהתה תקיעה ללא ניסיון שליחה, היא מתקנת אותה. היא לעולם לא מנסה שוב לחיצה שלא אומתה. המערכת בודקת את הטקסט המוצג ולא יכולה לוודא שכל קוד/קובץ באמת הושלם. כשיש ספק משמעותי היא משהה אוטומטית.</p>
+    </section>
+
+    <section id="active" class="panel" hidden>
+      <div class="section-top"><h2>המעקב שלך</h2><span id="statePill" class="state-pill">פעיל</span></div>
+      <div class="progress-stats">
+        <div><strong id="doneCount">0</strong><span class="progress-divider">/</span><span id="totalCount">30</span></div>
+        <span>שלבים שהושלמו</span>
+      </div>
+      <div class="track" role="progressbar" aria-label="התקדמות שלבים"><div id="progress" class="bar" style="width:0%"></div></div>
+      <div id="batchNote" class="fineprint" hidden></div>
+      <div id="currentStage" class="detected" aria-live="polite">השלב הבא...</div>
+      <div id="stateDescription" class="state-description">ממתין לתשובה...</div>
+      <div id="healthStatus" class="detected health-status" role="status">מנגנון התאוששות פעיל — בודק תגובות ותקיעות.</div>
+      <button id="repairNow" type="button" class="secondary-button repair-button">🔧 בדוק ושחזר המשך תקוע בבטחה</button>
+      <button id="repairPaused" type="button" class="secondary-button repair-button" hidden>🔄 אמת את השלב האחרון, סנכרן וחדש מעקב</button>
+      <div id="repairMessage" class="notice warning" hidden></div>
+      <div id="reason" class="notice warning" hidden></div>
+      <details id="manualActivePanel" class="night-panel">
+        <summary><b>🔁 העברתי שיחה / תיקון מונה לפי ההתקדמות שלי</b></summary>
+        <p class="fineprint">הצהרת המשתמש מקבלת עדיפות רק אחרי אישור ידני. הפעולה לא בודקת קובצי פרויקט או מעבירה ZIP.</p>
+        <button type="button" id="scanManualActive" class="text-button">↻ זהה את ההתקדמות שכתבתי בשיחה</button>
+        <div class="two-cols">
+          <label class="field">סך השלבים<input id="manualActiveTotal" type="number" min="1" max="10000" step="1"></label>
+          <label class="field">כבר הושלמו<input id="manualActiveCompleted" type="number" min="0" max="10000" step="1"></label>
+        </div>
+        <input id="manualActiveConfirmed" type="checkbox" hidden><p class="fineprint">לחיצה על שמירת המונה מחילה מיד את המספרים שהזנת, בלי אימות התוכנית.</p>
+        <label class="toggle-row"><input id="manualActiveKickoff" type="checkbox"><span>שלח „המשך” אחד אחרי תשובת ההעברה (רק אם טרם נשלח).</span></label>
+        <button type="button" id="applyManualSync" class="secondary-button">אשר מונה ידני וסנכרן מעקב</button>
+        <div id="manualActiveMessage" class="notice warning" role="status" hidden></div>
+      </details>
+
+      <details id="extraPartsPanel" class="night-panel">
+        <summary><b>➕ הוסף חלקים לאותו פרויקט</b></summary>
+        <p class="fineprint">אחרי שסבב עבודה מסתיים, שלח בשיחה הודעה חדשה, למשל: „עכשיו נעשה עוד 12 חלקים“. התוסף יזהה אותה אוטומטית ויתחיל מעקב סבב חדש. הטופס הבא מיועד רק למקרה שהזיהוי האוטומטי פספס.</p>
+        <div class="two-cols">
+          <label class="field">כמה חלקים? <input id="extraPartsCount" type="number" min="1" max="10000" step="1" value="10"></label>
+          <label class="field">איך להמשיך?
+            <select id="extraPartsKind">
+              <option value="new-round">סבב חדש (1 מתוך N)</option>
+              <option value="extend-by">הוסף N לסך הקודם</option>
+              <option value="extend-to">הגדר סך חדש: N</option>
+            </select>
+          </label>
+        </div>
+        <label class="toggle-row"><input id="extraPartsStartFromPlan" type="checkbox" checked><span>אם העוזר מציג רק תוכנית לאחר שביקשתי לבצע את העבודה, שלח „המשך“ אחד להתחלת הסבב.</span></label>
+        <label class="toggle-row"><input id="extraPartsConfirmed" type="checkbox"><span>אני מאשר שנשלחה הודעת תוכנית חדשה בשיחה הנוכחית.</span></label>
+        <button type="button" id="extraPartsApply" class="secondary-button">אשר והמשך את המעקב</button>
+        <div id="extraPartsMessage" class="notice warning" role="status" hidden></div>
+      </details>
+      <div class="action-row">
+        <button type="button" id="pause" class="secondary-button">השהה</button>
+        <button type="button" id="resume" class="primary small" hidden>חדש מעקב מושהה</button>
+        <button type="button" id="reattach" class="secondary-button" hidden>חבר לשונית</button>
+        <button type="button" id="syncProgress" class="secondary-button" hidden>סנכרן לפי השיחה</button>
+        <button type="button" id="stop" class="danger-button">עצור ואפס</button>
+      </div>
+      <div class="night-panel" id="nightActive">
+        <div class="section-top"><h2>🌙 דוח לילה ורציפות הפרויקט</h2><span id="nightStatus" class="smart-chip">כבוי</span></div>
+        <div id="nightStats" class="detected">הגדרות מצב הלילה...</div>
+        <label class="toggle-row"><input id="activeSmartGoals" type="checkbox" checked><span>טפל ביעד שלא הושג באותו שלב</span></label>
+        <label class="toggle-row"><input id="activeAutoBackups" type="checkbox" checked><span>שמור גיבויים של קובצי תוצר</span></label>
+        <label class="toggle-row"><input id="activeRecoverFullChat" type="checkbox" checked><span>המשך בשיחה חדשה עם הקובץ האחרון כשהשיחה מלאה</span></label>
+        <label class="toggle-row"><input id="activeNightEnabled" type="checkbox"><span>הפעל עבודה לילית עם נקודת שחזור מלאה</span></label>
+        <label class="toggle-row"><input id="activeAutoHandoff" type="checkbox" checked><span>אפשר מעבר שיחות אוטומטי עם ZIP תקין בלבד, ובחירת Chat + Extra High</span></label>
+        <div class="two-cols">
+          <label class="field">שלבים לשיחה<input id="activeEvery" type="number" min="1" max="10000" step="1" value="10" inputmode="numeric"></label>
+          <label class="field">זמן ללא שינוי<select id="activeIdle"><option value="45">45 דקות</option><option value="90" selected>90 דקות</option><option value="120">120 דקות</option><option value="180">180 דקות</option></select></label>
+        </div>
+        <div class="action-row">
+          <button type="button" id="applyNight" class="secondary-button">שמור הגדרות אוטומציה</button>
+          <button type="button" id="forceHandoff" class="secondary-button">העבר אחרי השלב הבא</button>
+        </div>
+        <button type="button" id="downloadReport" class="primary small">📥 הורד דוח בוקר מלא</button>
+      </div>
+      <p class="fineprint" id="activeMode"></p>
+      <button type="button" id="responseMode" class="secondary-button" hidden>המשך אחרי כל תשובה מלאה — שמור את המונה</button>
+      <button type="button" id="smartMode" class="text-button" hidden>החלף למצב חכם בלי הנחיות</button>
+      <div class="history-heading">מה זוהה בשיחה?</div>
+      <div id="events" class="events" aria-live="polite"></div>
+    </section>
+
+    <div id="backupPanel" class="night-panel" hidden>
+      <label class="field wide">גיבויים זמינים בשיחה<select id="backupVersion"></select></label>
+      <button type="button" id="downloadArchive" class="secondary-button">הורד את הגיבוי הנבחר</button>
+    </div>
+    <div id="folderOutput" class="detected" role="status" hidden></div>
+    <button id="downloadLastReport" type="button" class="text-button" hidden>📥 הורד דוח המעקב האחרון</button>
+    <footer><span class="privacy-dot"></span> הגיבויים נשמרים מקומית בדפדפן</footer>
+  </main>
+  <script src="night-engine.js"></script>
+  <script src="recovery-engine.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

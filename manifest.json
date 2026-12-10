@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "GPT Auto Continue",
+  "description": "Continue after a stable assistant response; stop tracking when the tab or browser closes.",
+  "version": "10.23.0",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "alarms",
+    "downloads",
+    "storage",
+    "tabs",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://*.oaiusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "GPT Auto Continue",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": [
+        "night-engine.js",
+        "recovery-engine.js",
+        "manual-progress.js",
+        "stage-engine.js",
+        "audit-policy.js",
+        "stage-reconciler.js",
+        "dom-adapter.js",
+        "composer-transport.js",
+        "round-engine.js",
+        "completion-state.js",
+        "goal-engine.js",
+        "run-engine.js",
+        "folder-plan.js",
+        "manual-turn-state.js",
+        "content.js",
+        "chat-settings-guard.js",
+        "overnight-content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
