@@ -1,0 +1,12 @@
+PASS long chat auto-detected 63/80 in 14ms (602 turns)
+PASS long-chat scan completed within 5-second UI deadline
+PASS manual snapshot bypasses historical parser entirely
+PASS visible English unusual-activity alert recognized
+PASS visible alert pauses active queue without counting or acquiring a send
+PASS quoted alert inside assistant prose does not trigger UI warning detector
+PASS removing warning does not automatically resume the queue
+PASS popup starts auto scan without user clicking scan
+PASS late auto result cannot overwrite manually entered count
+PASS manual popup start submits exact count and response-only mode
+PASS manual Start requests only lightweight snapshot, no second plan scan
+TOTAL 11

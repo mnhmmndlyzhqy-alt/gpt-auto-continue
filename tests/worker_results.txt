@@ -1,0 +1,44 @@
+PASS normal final answer: 2.8s stability
+PASS cosmetic final-actions / idle reason changes do not reset
+PASS stale streaming attributes require 5 seconds
+PASS no completion indicators requires conservative fallback
+PASS streaming resets settled window
+PASS content change resets settled window
+PASS no composer, no user, mismatched user and missing response rejected
+PASS already counted reply remains blocked
+PASS unnumbered normal response counted, strict mode not loosened
+PASS continuation cue not a user blocker
+PASS real upload, approval and rate limits still block
+PASS ordinary service worker restart keeps current browser session
+PASS tab closure removes queued tracker and preserves others
+PASS paused tab closure is STOP not orphan
+PASS send in flight archived uncertain and never retry
+PASS window closure fallback prunes missed onRemoved
+PASS fresh browser session clears even a restored tab before any command
+PASS ordered manual user turn is independent of its text
+PASS old/reordered/missing user IDs do not create a false manual turn
+PASS trusted submit can prove new turn when earlier DOM was virtualized
+PASS manual message while watching preserves progress and stays active
+PASS manual message during countdown cancels stale continuation without changing count
+PASS full answer to manual note counts exactly once in response mode; next continuation queues
+PASS multiple consecutive user messages never increment the counter before a reply
+PASS legacy identity pause resumes only after a verified newer user message
+PASS explicit user pause, done, and uncertain send never auto-resume
+PASS different tab and navigation cannot change tracker identity
+PASS worker rejects stale completion and stale PAUSE without disabling current tracker
+PASS worker rejects stale acquisition without a permanent pause
+PASS verified pre-click cancellation can be superseded, never counted as a send
+PASS post-click failure remains uncertain and cannot be retried or resumed
+PASS pending draft does not pause even after a long countdown
+PASS checkpoint not yet sent is safely deferred to a later verified boundary
+PASS changed response under reused assistant ID is allowed only for new verified user
+PASS manual turn re-render preserves identity and queued counter only with text and anchor proof
+PASS trusted mode ignores mismatching numbers and claims of whole project completion
+PASS trusted mode still blocks a real required action or quota and stops exactly at cap
+PASS remaining progress supports Hebrew and English
+PASS manual START trusts numbers even when history reports another stage
+PASS manual START refuses visible platform warning
+PASS worker refuses automatic plan changes on locked manual count and does not jump to end
+PASS manual sync while model generates preserves exact count and awaits current answer
+PASS platform warning pause cannot auto-resume on a manual message
+TOTAL 43

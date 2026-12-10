@@ -1,0 +1,8 @@
+PASS manual message during countdown: real content adopts without pause
+PASS no extra send while assistant is generating
+PASS real content + worker complete and verify one continuation
+PASS automatic message remains exactly the configured continuation
+PASS manual draft is preserved without any overwrite
+PASS ordinary manual note submitted by Enter is adopted after auto send
+PASS no automatic pause and no stale duplicate send in full sequence
+TOTAL 7

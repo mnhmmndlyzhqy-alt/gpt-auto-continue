@@ -1,0 +1,13 @@
+PASS Stale streaming attribute with final actions and idle composer
+PASS Outer turn identity recognized
+PASS Changing work timer does not reset fingerprint
+PASS Actual answer content changes fingerprint
+PASS Real Stop button overrides all final evidence
+PASS Streaming attribute without final evidence remains active
+PASS Visible streaming indicator overrides stale attributes
+PASS Hidden streaming indicator does not block finished response
+PASS Alternative aria-label for final action recognized
+PASS Inline code copy is not final action
+PASS Multi-part streamed answer retains stable outer identity
+PASS Old response cannot be counted after new user turn
+TOTAL 12
